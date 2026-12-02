@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Parle · Aprende el idioma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#58cc02;--green-d:#46a302;--blue:#1cb0f6;--blue-d:#1899d6;
+  --red:#ff4b4b;--red-d:#ea2b2b;--yellow:#ffc800;--yellow-d:#e5b400;--orange:#ff9600;
+  --ink:#3c3c3c;--muted:#777;--line:#e5e5e5;--bg:#ffffff;--soft:#f7f7f7;--card:#ffffff;
+  --okbg:#d7ffb8;--okink:#58a700;--badbg:#ffdfe0;--badink:#ea2b2b;--selbg:#ddf4ff;--selbd:#84d8ff;
+  --font:"Nunito","DIN Rounded","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ink:#e8eef1;--muted:#9aa9b1;--line:#37464f;--bg:#131f24;--soft:#1b2b32;--card:#1b2b32;
+    --okbg:#1d3a12;--okink:#89e219;--badbg:#3d1c1e;--badink:#ff7878;--selbg:#12303f;--selbd:#1cb0f6}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-weight:700}
+body{min-height:100vh}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+
+/* ---------- Home ---------- */
+#home{max-width:560px;margin:0 auto;padding:0 16px 110px}
+.top{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:2px solid var(--line);margin:0 -16px;padding-left:16px;padding-right:16px}
+.logo{font-size:26px;font-weight:900;color:var(--green);letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.stats{display:flex;gap:14px;align-items:center;font-weight:900}
+.stat{display:flex;align-items:center;gap:4px;font-size:17px}
+.stat.fire{color:var(--orange)}.stat.xp{color:var(--yellow-d)}
+.iconbtn{background:none;border:none;font-size:22px;cursor:pointer;padding:4px}
+.unit{margin-top:26px}
+.banner{background:var(--c);color:#fff;border-radius:18px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:5px solid var(--cd)}
+.uk{font-size:13px;letter-spacing:.08em;opacity:.85;font-weight:800}
+.ut{font-size:22px;font-weight:900;margin:2px 0}
+.ud{font-size:14px;opacity:.95;font-weight:700}
+.uicon{font-size:38px}
+.nodewrap{display:flex;flex-direction:column;align-items:center;margin:26px 0 6px;position:relative}
+.node{width:88px;height:88px;border-radius:50%;border:none;background:var(--c);box-shadow:0 8px 0 var(--cd);font-size:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;transition:transform .08s,box-shadow .08s;position:relative}
+.node:active{transform:translateY(6px);box-shadow:0 2px 0 var(--cd)}
+.node.locked{background:#e5e5e5;box-shadow:0 8px 0 #cfcfcf;color:#afafaf;filter:none}
+@media (prefers-color-scheme:dark){.node.locked{background:#37464f;box-shadow:0 8px 0 #2a3840;color:#6b7c85}}
+.node.done{background:var(--yellow);box-shadow:0 8px 0 var(--yellow-d)}
+.node .lvl{position:absolute;bottom:-6px;right:-6px;background:var(--card);color:var(--yellow-d);border:3px solid var(--yellow);border-radius:20px;font-size:12px;font-weight:900;padding:1px 7px}
+.node.current{animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.startbub{position:absolute;top:-34px;background:var(--card);color:var(--green);border:2px solid var(--line);border-radius:12px;padding:3px 12px;font-size:13px;letter-spacing:.06em;font-weight:900;animation:bob 1.2s infinite}
+.startbub:after{content:"";position:absolute;bottom:-7px;left:50%;margin-left:-6px;width:10px;height:10px;background:var(--card);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.sub{font-size:13px;color:var(--muted);margin-top:14px;font-weight:800}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:30}
+.nav button{flex:1;max-width:170px;background:none;border:2px solid transparent;border-radius:14px;padding:8px 4px;font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button span{font-size:24px}
+.nav button.on{background:var(--selbg);border-color:var(--selbd);color:var(--blue)}
+
+/* ---------- Diccionario ---------- */
+.search{width:100%;margin:16px 0 4px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font:inherit;font-size:16px;color:var(--ink);outline:none}
+.search:focus{border-color:var(--blue)}
+.letter{margin:22px 0 8px;font-size:22px;font-weight:900;color:var(--green)}
+.entry{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card)}
+.entry .f{font-size:18px;font-weight:900;min-width:104px;color:var(--blue)}
+.entry .g{flex:1;font-size:16px}
+.entry .t{display:block;font-size:13px;color:var(--muted);font-weight:700;margin-top:2px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);margin-top:7px;flex:none}
+.dot.l1{background:var(--yellow)}.dot.l2{background:var(--green)}
+.legend{font-size:13px;color:var(--muted);margin-top:8px;display:flex;gap:14px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:var(--line)}
+.legend i.y{background:var(--yellow)}.legend i.g{background:var(--green)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+/* ---------- Practicar ---------- */
+.hero{text-align:center;padding:30px 10px 10px}
+.hero .big{font-size:72px}
+.hero h2{margin:8px 0;font-size:26px;font-weight:900}
+.hero p{color:var(--muted);margin:6px 0 20px;font-size:16px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 24px}
+.mini{border:2px solid var(--line);border-radius:16px;padding:14px;text-align:center;background:var(--card)}
+.mini b{display:block;font-size:26px;font-weight:900}
+.mini small{color:var(--muted);font-weight:800;font-size:13px}
+
+/* ---------- Botones ---------- */
+.btn{border:2px solid transparent;border-bottom-width:5px;border-radius:16px;padding:13px 22px;font-size:16px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:filter .1s,transform .05s}
+.btn:active:not(:disabled){transform:translateY(3px);border-bottom-width:2px;margin-top:3px}
+.btn.green{background:var(--green);border-color:var(--green-d);color:#fff}
+.btn.blue{background:var(--blue);border-color:var(--blue-d);color:#fff}
+.btn.red{background:var(--red);border-color:var(--red-d);color:#fff}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--blue)}
+.btn.wide{width:100%}
+.btn:disabled{background:var(--line);border-color:var(--line);color:#afafaf;cursor:not-allowed}
+
+/* ---------- Lección ---------- */
+#lesson{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column}
+.lh{display:flex;align-items:center;gap:14px;max-width:760px;width:100%;margin:0 auto;padding:16px 18px}
+.xbtn{background:none;border:none;font-size:26px;color:var(--muted);cursor:pointer;line-height:1}
+.bar{flex:1;height:16px;background:var(--line);border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:10px;transition:width .35s;position:relative}
+.bar i:after{content:"";position:absolute;left:8px;right:8px;top:4px;height:4px;background:rgba(255,255,255,.35);border-radius:4px}
+.hearts{color:var(--red);font-weight:900;font-size:18px;white-space:nowrap}
+.lm{flex:1;overflow-y:auto;max-width:640px;width:100%;margin:0 auto;padding:10px 20px 24px}
+.qp{font-size:24px;font-weight:900;margin:12px 0 18px}
+.bigcard{font-size:30px;font-weight:900;border:2px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:20px;background:var(--soft);line-height:1.25}
+.bigcard.sm{font-size:22px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:800;cursor:pointer}
+.opt .k{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid var(--line);border-radius:8px;font-size:13px;color:var(--muted);flex:none}
+.opt:hover:not(:disabled){background:var(--soft)}
+.opt.sel{background:var(--selbg);border-color:var(--selbd);color:var(--blue)}
+.opt.sel .k{border-color:var(--selbd);color:var(--blue)}
+.opt.ok{background:var(--okbg);border-color:var(--green);color:var(--okink)}
+.opt.bad{background:var(--badbg);border-color:var(--red);color:var(--badink)}
+.opt:disabled{cursor:default}
+.ans{width:100%;padding:16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);font:inherit;font-size:22px;font-weight:800;color:var(--ink);outline:none;text-align:center}
+.ans:focus{border-color:var(--blue);background:var(--card)}
+.ans.ok{border-color:var(--green);background:var(--okbg)}.ans.bad{border-color:var(--red);background:var(--badbg)}
+.chars{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.chars button{min-width:42px;height:42px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);font-size:18px;font-weight:900;cursor:pointer}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt .col{display:grid;gap:10px;align-content:start}
+.mbtn{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);padding:14px 10px;font-size:16px;font-weight:800;cursor:pointer;min-height:58px}
+.mbtn.sel{background:var(--selbg);border-color:var(--selbd);color:var(--blue)}
+.mbtn.done{visibility:hidden}
+.mbtn.bad{background:var(--badbg);border-color:var(--red);animation:shake .35s}
+.zone{min-height:68px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:22px;background:repeating-linear-gradient(transparent,transparent 53px,var(--line) 53px,var(--line) 55px)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);padding:9px 15px;font-size:18px;font-weight:800;cursor:pointer}
+.chip.ghost{background:var(--soft);color:transparent;border-color:var(--soft);cursor:default}
+.lf{border-top:2px solid var(--line);padding:16px 18px calc(18px + env(safe-area-inset-bottom));transition:background .2s}
+.lf.ok{background:var(--okbg);border-color:transparent}.lf.bad{background:var(--badbg);border-color:transparent}
+.lfi{max-width:640px;margin:0 auto;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fbt{display:flex;gap:12px;align-items:center;flex:1;min-width:200px}
+.fbt .ic{width:48px;height:48px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+.fbt b{display:block;font-size:20px;font-weight:900}
+.lf.ok b{color:var(--okink)}.lf.bad b{color:var(--badink)}
+.fbt small{display:block;font-size:15px;font-weight:700;margin-top:2px}
+.lf.ok small{color:var(--okink)}.lf.bad small{color:var(--badink)}
+.lfi .btn{min-width:180px}
+.intro h2{font-size:26px;margin:10px 0 6px}
+.intro p{color:var(--muted);margin:0 0 16px}
+.icard{display:flex;gap:14px;align-items:baseline;border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;background:var(--card)}
+.icard .f{font-size:19px;font-weight:900;color:var(--blue);min-width:110px}
+.icard .g{font-size:16px;flex:1}
+.icard .t{display:block;font-size:13px;color:var(--muted)}
+.endscr{text-align:center;padding-top:40px}
+.endscr .em{font-size:90px;animation:pop .5s}
+@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.endscr h2{font-size:30px;margin:10px 0 24px}
+.res{display:flex;gap:10px;justify-content:center;margin-bottom:26px}
+.res div{border:2px solid var(--c);border-radius:16px;min-width:100px;overflow:hidden;background:var(--card)}
+.res small{display:block;background:var(--c);color:#fff;font-size:12px;letter-spacing:.06em;padding:4px;font-weight:900;text-transform:uppercase}
+.res b{display:block;font-size:22px;padding:12px 6px;color:var(--c);font-weight:900}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 24px}
+.pills span{background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px}
+
+/* ---------- Modal / toast ---------- */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--bg);border-radius:20px;padding:22px;max-width:400px;width:100%;border:2px solid var(--line)}
+.modal h3{margin:0 0 14px;font-size:22px;font-weight:900}
+.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px solid var(--line);gap:10px}
+.row:last-of-type{border:none}
+.sw{border:2px solid var(--line);border-radius:20px;background:var(--soft);padding:4px 14px;font-weight:900;cursor:pointer;min-width:64px}
+.sw.on{background:var(--green);border-color:var(--green-d);color:#fff}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;z-index:90;font-weight:800;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* ---------- Cuenta y ranking ---------- */
+.modal{max-height:92vh;overflow:auto}
+.modal .btn{margin-top:10px}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;font-size:15px}
+.avatar.big{width:54px;height:54px;font-size:26px;flex:none}
+.tabs2{display:flex;gap:8px;margin-bottom:14px}
+.tabs2 button{flex:1;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--soft);font-weight:900;cursor:pointer}
+.tabs2 button.on{background:var(--selbg);border-color:var(--selbd);color:var(--blue)}
+.fld{display:block;margin-bottom:12px;font-size:13px;color:var(--muted);font-weight:800}
+.fld input{display:block;width:100%;margin-top:4px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--soft);font:inherit;font-size:16px;color:var(--ink);outline:none}
+.fld input:focus{border-color:var(--blue)}
+.aerr{min-height:20px;color:var(--badink);font-size:14px;margin-bottom:4px}
+.aerr.ok{color:var(--okink)}
+.linkbtn{background:none;border:none;color:var(--blue);font-weight:800;cursor:pointer;margin-top:12px;width:100%;font-size:14px}
+.me{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.me small{display:block;color:var(--muted);font-weight:700;word-break:break-all}
+.note{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 12px}
+.gbanner{margin-top:16px;border:2px solid var(--selbd);background:var(--selbg);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.gbanner small{color:var(--muted);font-weight:700}
+.rhead{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+.rhead h2{margin:0;font-size:22px;font-weight:900}
+.rhead .btn{padding:8px 14px;font-size:13px}
+.mypos{border:2px solid var(--green);background:var(--okbg);color:var(--okink);border-radius:16px;padding:14px;margin-top:16px;text-align:center;font-size:16px}
+.mypos b{font-size:22px}
+.rrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;background:var(--card)}
+.rrow.me{border-color:var(--green);background:var(--okbg)}
+.rrow .pos{width:36px;text-align:center;font-size:20px;font-weight:900;color:var(--muted);flex:none}
+.rrow .rn{flex:1;min-width:0;font-weight:900;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rrow .rn small{display:block;color:var(--muted);font-size:13px;font-weight:700}
+.rrow .rx{font-weight:900;color:var(--yellow-d);white-space:nowrap}
+@media (max-width:480px){.nav button{font-size:10px;letter-spacing:0}.nav{gap:4px;padding-left:6px;padding-right:6px}}
+.idbox{font-size:30px;font-weight:900;letter-spacing:.25em;text-align:center;padding:14px 14px 14px 22px;border:2px dashed var(--selbd);border-radius:14px;background:var(--selbg);color:var(--blue);margin:8px 0 12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+
+<div id="home"></div>
+<nav class="nav" id="nav">
+  <button data-tab="learn"><span>🏠</span>Aprender</button>
+  <button data-tab="dict"><span>📖</span>Diccionario</button>
+  <button data-tab="practice"><span>💪</span>Practicar</button>
+</nav>
+<div id="lesson" hidden></div>
+<div id="modal" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* =====================================================
+   DATOS: diccionario
+   [id, idioma, significado (mostrado), [respuestas válidas en español], nota, [respuestas válidas en el idioma]]
+   ===================================================== */
+const RAW=[
+ ['ola','Ola','hola',['hola']],
+ ['sede','Sede','adiós',['adiós']],
+ ['amilo','Amilo','amigo',['amigo']],
+ ['sha',"S'ha",'sí',['sí']],
+ ['trick','Trick','bueno, buena, buenos, buenas',['bueno','buena','buenos','buenas']],
+ ['trickdis','Trick dis','buenos días',['buenos días']],
+ ['enabom','Ena bom','está bien',['está bien']],
+ ['alors','Alors','entonces',['entonces']],
+
+ ['jaz','Jaz','yo',['yo']],
+ ['tu','Tu','tú',['tú']],
+ ['eje','Eje','el, él, ella, ellos, ellas',['el','él','ella','ellos','ellas']],
+ ['ejes','Ejes','lo, los',['lo','los']],
+ ['le','Lé','la, las',['la','las']],
+ ['okn','Okn','un, una',['un','una']],
+ ['fe','Fe','de',['de']],
+ ['a','A','a',['a']],
+
+ ['dis','Dis','día, días',['día','días']],
+ ['noch','Noch','noche, noches',['noche','noches']],
+ ['tard','Tard','tarde, tardes',['tarde','tardes']],
+ ['maneum','Maneum','mañana, temprano',['mañana','temprano']],
+ ['dara','Dará','tiempo',['tiempo']],
+ ['sekon','Sekón','segundo, segundos',['segundo','segundos']],
+
+ ['ena','Ena','es, soy, estar, son, estoy',['es','soy','estar','son','estoy']],
+ ['enas','Enas','están, estén, somos, estás',['están','estén','somos','estás']],
+ ['je','Je','que',['que']],
+ ['kor','Kor','y',['y']],
+ ['per','Per','pero',['pero']],
+ ['parque','Parqué','porque',['porque']],
+ ['seq','Seq','o sea',['o sea']],
+ ['err','Err','según',['según']],
+
+ ['miel','Miel','bonita, hermosa, bella',['bonita','hermosa','bella','bonito','hermoso','bello']],
+ ['krasivav','Krasivav','impresionante, admirable, impactante',['impresionante','admirable','impactante']],
+ ['wide','Wide','loco',['loco','loca']],
+ ['funk','Funk','canción',['canción']],
+ ['ne','Né','muy',['muy']],
+ ['tun','Tun','tan, tanto',['tan','tanto']],
+ ['mais','Mais','más',['más']],
+ ['askasan','Askasan','menos, menor',['menos','menor']],
+
+ ['parle','Parle','hablar, hable',['hablar','hable','hablo','habla','hablas'],'Sirve para todo lo relacionado con hablar'],
+ ['heat','Heat','hacer',['hacer'],'Se lee «jeat»'],
+ ['quero','Quero','querer',['querer']],
+ ['cias','Cias','saber',['saber'],'Sirve para todo lo relacionado con saber'],
+ ['mir','Mír','mirar (mira, miras, miro)',['mirar','mira','miras','miro'],'Sirve para todo lo relacionado con mirar'],
+ ['dance','Dance','bailar',['bailar'],'Sirve para todo lo relacionado con bailar'],
+
+ ['llegy','Llegy / Llegys','llegar',['llegar'],'Sirve para todo lo relacionado con llegar',['llegy','llegys']],
+ ['lost','Lost','perder, perdido',['perder','perdido']],
+ ['mah','Mah','mentir, mentira',['mentir','mentira']],
+ ['overtake','Overtake','rebasar',['rebasar']],
+ ['ouyi','Ouyi','vamos',['vamos']],
+ ['shacias',"S'ha cias",'sí sé, sí sabes',['sí sé','sí sabes']],
+ ['vehcias',"V'eh cias",'no sé, no sabes',['no sé','no sabes']],
+ ['reverse','Reverse','revés',['revés'],'Dar vuelta a algo. «Al reverse» = «al revés»'],
+
+ ['maison','Maison','casa',['casa']],
+ ['luder','Luder','pueblo',['pueblo']],
+ ['cerqus','Cerqus','cerca',['cerca']],
+ ['esplose','Esplose','lejos',['lejos']],
+ ['donque','Donqué','dónde, de dónde está algo',['dónde','de dónde']],
+ ['fare','Fare','quién',['quién']],
+ ['as','As','cómo',['cómo']],
+
+ ['pelfo','Pelfo','pendejo',['pendejo']],
+ ['trinc','Trinc','verga',['verga']],
+
+ ['ikn','-ikn','diminutivo (-ito, -ita)',['diminutivo','ito','ita'],'Maison-ikn → casita','', 'suf'],
+ ['cjo','-cjó','-ción',['ción','cion'],'Informacjó → información','', 'suf'],
+ ['maisonikn','Maison-ikn','casita',['casita'],'Maison + -ikn','', 'suf'],
+ ['luderikn','Luder-ikn','pueblito',['pueblito'],'Luder + -ikn (ejemplo con la regla)','', 'suf'],
+ ['amiloikn','Amilo-ikn','amiguito',['amiguito'],'Amilo + -ikn (ejemplo con la regla)','', 'suf'],
+ ['funkikn','Funk-ikn','cancioncita',['cancioncita'],'Funk + -ikn (ejemplo con la regla)','', 'suf'],
+ ['informacjo','Informacjó','información',['información'],'Información + -cjó','', 'suf']
+];
+const ALL=RAW.map(r=>({id:r[0],f:r[1],g:r[2],ok:r[3],tip:r[4]||'',fa:(r[5]&&r[5].length)?r[5]:null,cat:r[6]||''}));
+const W={};ALL.forEach(w=>W[w.id]=w);
+
+/* =====================================================
+   UNIDADES
+   ===================================================== */
+const UNITS=[
+ {id:'u1',type:'w',title:'Primeros pasos',desc:'Saludos y palabras básicas',icon:'👋',words:['ola','sede','amilo','sha','trick','trickdis','enabom','alors']},
+ {id:'u2',type:'w',title:'Pronombres y artículos',desc:'Yo, tú, él, la, un…',icon:'🧑',words:['jaz','tu','eje','ejes','le','okn','fe','a']},
+ {id:'u3',type:'w',title:'El tiempo',desc:'Días, noches y segundos',icon:'⏰',words:['dis','noch','tard','maneum','dara','sekon']},
+ {id:'f1',type:'p',title:'Frases: saludos',desc:'Arma tus primeras frases',icon:'💬',ph:[
+   ['Ola amilo','Hola, amigo'],['Trick dis','Buenos días'],['Trick tard','Buenas tardes'],
+   ['Trick noch','Buenas noches'],['Sede amilo','Adiós, amigo'],['Jaz ena bom','Yo estoy bien']]},
+ {id:'u4',type:'w',title:'Ser, estar y conectores',desc:'Ena, que, pero, porque…',icon:'🔗',words:['ena','enas','je','kor','per','parque','seq','err']},
+ {id:'u5',type:'w',title:'Describir y comparar',desc:'Adjetivos y cantidades',icon:'✨',words:['miel','krasivav','wide','funk','ne','tun','mais','askasan']},
+ {id:'f2',type:'p',title:'Frases: describir',desc:'Ser, estar y adjetivos',icon:'🗣️',ph:[
+   ['Tu enas wide','Tú estás loco'],['Eje ena miel','Ella es bonita'],['Lé funk ena miel','La canción es bonita'],
+   ['Eje ena né krasivav','Él es muy impresionante'],['Jaz ena tun wide','Yo soy tan loco'],['Eje ena mais krasivav','Él es más impresionante']]},
+ {id:'u6',type:'w',title:'Acciones I',desc:'Hablar, hacer, querer, saber…',icon:'🏃',words:['parle','heat','quero','cias','mir','dance']},
+ {id:'u7',type:'w',title:'Acciones II',desc:'Llegar, perder, mentir y más',icon:'🚗',words:['llegy','lost','mah','overtake','ouyi','shacias','vehcias','reverse']},
+ {id:'u8',type:'w',title:'Lugares y preguntas',desc:'Casa, pueblo, dónde, quién',icon:'🏡',words:['maison','luder','cerqus','esplose','donque','fare','as']},
+ {id:'f3',type:'p',title:'Frases: querer y saber',desc:'Lo que quieres y lo que sabes',icon:'🤔',ph:[
+   ['Jaz quero okn maison','Yo quiero una casa'],['Jaz quero okn funk','Yo quiero una canción'],
+   ["Jaz v'eh cias",'Yo no sé'],["Tu s'ha cias",'Tú sí sabes'],
+   ["Per jaz v'eh cias",'Pero yo no sé'],['Parqué eje ena amilo','Porque él es amigo']]},
+ {id:'f4',type:'p',title:'Frases: lugares',desc:'Dónde, quién y cerca o lejos',icon:'🧭',ph:[
+   ['Donqué ena lé maison','¿Dónde está la casa?'],['Fare ena eje','¿Quién es él?'],
+   ['Lé maison ena cerqus','La casa está cerca'],['Lé maison ena esplose','La casa está lejos'],
+   ['Ouyi a lé maison','Vamos a la casa'],['Mír lé maison','Mira la casa']]},
+ {id:'f5',type:'p',title:'Frases: mezcla',desc:'Todo junto',icon:'🎯',ph:[
+   ['Jaz parle maneum','Yo hablo mañana'],['Mais dará','Más tiempo'],['Askasan dará','Menos tiempo'],
+   ['Err eje jaz ena wide','Según él, yo estoy loco'],['Alors jaz heat okn funk','Entonces yo hago una canción'],
+   ['Okn sekón','Un segundo'],['Tu mah','Tú mientes'],['Dance kor parle','Bailar y hablar']]},
+ {id:'u9',type:'w',title:'Lenguaje coloquial',desc:'Palabras picantes (+18)',icon:'🌶️',spicy:true,words:['pelfo','trinc','wide','mah']},
+ {id:'u10',type:'w',title:'Terminaciones',desc:'-ikn y -cjó',icon:'🧩',words:['ikn','cjo','maisonikn','luderikn','amiloikn','funkikn','informacjo']}
+];
+const PAL=[['#58cc02','#46a302'],['#1cb0f6','#1899d6'],['#ce82ff','#a560d6'],['#ff9600','#d67e00'],['#ff86d0','#d467a8'],['#2bc7a6','#1fa086']];
+UNITS.forEach((u,i)=>{u.c=PAL[i%PAL.length][0];u.cd=PAL[i%PAL.length][1];u.n=i});
+const ALLPH=[].concat.apply([],UNITS.filter(u=>u.type==='p').map(u=>u.ph));
+
+/* =====================================================
+   UTILIDADES
+   ===================================================== */
+const $=(s,r)=>(r||document).querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/\s+/g,' ').trim();
+const loose=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['\-]/g,'').replace(/[¿?¡!.,]/g,'').replace(/\s+/g,' ').trim();
+function cmp(input,answers){
+  const n=norm(input);
+  if(!n)return 'no';
+  if(answers.some(a=>norm(a)===n))return 'exact';
+  const l=loose(input);
+  if(answers.some(a=>loose(a)===l))return 'accent';
+  return 'no';
+}
+
+/* =====================================================
+   ESTADO (localStorage con respaldo en memoria)
+   ===================================================== */
+const KEY='parle_idioma_v1';
+const def=()=>({xp:0,streak:0,last:'',done:{},words:{},sound:true,unlock:false,uid:'',name:''});
+let S=def();
+try{const j=JSON.parse(localStorage.getItem(KEY));if(j)S=Object.assign(def(),j)}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const dayStr=d=>d.toLocaleDateString('en-CA');
+function bump(){
+  const t=dayStr(new Date());
+  if(S.last===t)return;
+  const y=dayStr(new Date(Date.now()-864e5));
+  S.streak=(S.last===y)?S.streak+1:1;S.last=t;
+}
+function streakNow(){
+  const t=dayStr(new Date()),y=dayStr(new Date(Date.now()-864e5));
+  return (S.last===t||S.last===y)?S.streak:0;
+}
+function ws(id){return S.words[id]||(S.words[id]={c:0,w:0})}
+function level(id){const s=S.words[id];if(!s)return 0;const sc=s.c-2*s.w;return sc>=3?2:(s.c>0?1:0)}
+
+/* sonido */
+let ac;
+function beep(f,d,t,v){
+  if(!S.sound)return;
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();
+    o.type=t||'sine';o.frequency.value=f;g.gain.value=v||.07;
+    o.connect(g);g.connect(ac.destination);o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+(d||.12));o.stop(ac.currentTime+(d||.12));
+  }catch(e){}
+}
+const sOK=()=>{beep(660,.1);setTimeout(()=>beep(880,.16),90)};
+const sBAD=()=>beep(200,.28,'sawtooth',.05);
+const sWIN=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*120))};
+
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2200);
+}
+
+/* =====================================================
+   PERFIL LOCAL: ID aleatorio de 7 caracteres + nombre de usuario
+   (todo se guarda en este dispositivo, sin cuentas ni servidor)
+   ===================================================== */
+const TITLES=[[0,'Novato'],[100,'Aprendiz'],[300,'Hablante'],[700,'Políglota'],[1500,'Maestro']];
+function titleOf(xp){let t=TITLES[0][1];TITLES.forEach(x=>{if(xp>=x[0])t=x[1]});return t}
+function genId(){
+  const c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',n=7;let s='';
+  try{const a=new Uint32Array(n);crypto.getRandomValues(a);for(let i=0;i<n;i++)s+=c[a[i]%c.length]}
+  catch(e){s='';for(let i=0;i<n;i++)s+=c[Math.floor(Math.random()*c.length)]}
+  return s;
+}
+const NAME_RE=/^[\p{L}\p{N}_ .-]{2,20}$/u;
+function acctIcon(){return `<span class="avatar">${esc((S.name||'?').slice(0,1).toUpperCase())}</span>`}
+function closeModal(){const m=$('#modal');m.hidden=true;m.innerHTML=''}
+function aerr(msg){const e=$('#aerr');if(e){e.textContent=msg;e.className='aerr'}}
+function profileModal(mode){
+  if(!S.uid){S.uid=genId();save()}
+  const m=$('#modal');m.hidden=false;
+  const welcome=mode==='welcome';
+  let body;
+  if(welcome){
+    body=`<h3>¡Bienvenido a Parle! 🦊</h3>
+    <p class="note">Este es tu ID. Identifica tu progreso en este dispositivo:</p>
+    <div class="idbox">${esc(S.uid)}</div>
+    <label class="fld">Elige tu nombre de usuario<input id="f_name" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <div class="aerr" id="aerr"></div>
+    <button class="btn green wide" data-submit data-act="saveprofile">Empezar</button>`;
+  }else{
+    body=`<h3>Mi perfil</h3>
+    <div class="me"><span class="avatar big">${esc((S.name||'?').slice(0,1).toUpperCase())}</span><div><b>${esc(S.name||'')}</b><small>${esc(titleOf(S.xp))}</small></div></div>
+    <div class="idbox">${esc(S.uid)}</div>
+    <button class="btn ghost wide" data-act="copyid">Copiar ID</button>
+    <div class="cards" style="margin:12px 0 4px"><div class="mini"><b>${S.xp} ⭐</b><small>Puntos</small></div>
+    <div class="mini"><b>${streakNow()} 🔥</b><small>Racha</small></div></div>
+    <label class="fld">Cambiar nombre de usuario<input id="f_name" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(S.name||'')}"></label>
+    <div class="aerr" id="aerr"></div>
+    <button class="btn green wide" data-submit data-act="saveprofile">Guardar</button>
+    <button class="linkbtn" data-act="closemodal">Cerrar</button>
+    <p class="note" style="margin-top:12px">Tu progreso y tu nombre se guardan en este dispositivo, asociados a este ID.</p>`;
+  }
+  m.innerHTML=welcome?`<div class="ov"><div class="modal">${body}</div></div>`:`<div class="ov" data-act="closemodal"><div class="modal">${body}</div></div>`;
+  const f=$('#f_name');if(f){f.focus();const n=f.value.length;f.setSelectionRange(n,n)}
+}
+function saveProfile(){
+  const name=($('#f_name').value||'').trim();
+  if(!NAME_RE.test(name))return aerr('El nombre debe tener de 2 a 20 letras, números o _ . -');
+  const first=!S.name;
+  S.name=name;save();closeModal();renderHome();
+  toast(first?'¡Listo, '+name+'! 🎉':'Nombre actualizado');
+}
+function copyId(){
+  try{navigator.clipboard.writeText(S.uid).then(()=>toast('ID copiado: '+S.uid),()=>toast('Tu ID: '+S.uid))}
+  catch(e){toast('Tu ID: '+S.uid)}
+}
+function startProfile(){
+  if(!S.uid){S.uid=genId()}
+  save();
+  if(!S.name)profileModal('welcome');
+}
+
+/* =====================================================
+   GENERADORES DE PREGUNTAS
+   ===================================================== */
+function distract(w,key,n,pool){
+  const seen=new Set([w[key]]),out=[];
+  for(const x of shuffle(pool)){
+    if(x.id===w.id||seen.has(x[key]))continue;
+    seen.add(x[key]);out.push(x[key]);
+    if(out.length===n)break;
+  }
+  return out;
+}
+function mcFE(w,pool){return{t:'mc',wid:w.id,prompt:'¿Qué significa?',big:w.f,opts:shuffle([w.g].concat(distract(w,'g',3,pool))),ans:w.g,tip:w.tip}}
+function mcEF(w,pool){return{t:'mc',wid:w.id,prompt:'¿Cómo se dice en este idioma?',big:w.g,opts:shuffle([w.f].concat(distract(w,'f',3,pool))),ans:w.f,tip:w.tip}}
+function typeEF(w){return{t:'type',wid:w.id,lang:'f',prompt:'Escríbelo en el idioma',big:w.g,answers:w.fa||[w.f],show:w.f,tip:w.tip}}
+function typeFE(w){return{t:'type',wid:w.id,lang:'e',prompt:'Escríbelo en español',big:w.f,answers:w.ok,show:w.g,tip:w.tip}}
+function matchQ(list){return{t:'match',wids:list.map(w=>w.id),pairs:list.map(w=>({f:w.f,g:w.g}))}}
+function mcPhrase(p,group){
+  const others=shuffle(group.concat(ALLPH).filter(x=>x[1]!==p[1])).map(x=>x[1]);
+  const opts=[p[1]];
+  for(const o of others){if(!opts.includes(o))opts.push(o);if(opts.length===4)break}
+  return{t:'mc',prompt:'Traduce la frase',big:p[0],bigSm:true,opts:shuffle(opts),ans:p[1]};
+}
+function buildQ(p){
+  const toks=p[0].split(' ');
+  const have=new Set(toks.map(t=>t.toLowerCase()));
+  const extra=[];
+  for(const x of shuffle(ALLPH)){
+    for(const t of shuffle(x[0].split(' '))){
+      if(!have.has(t.toLowerCase())){have.add(t.toLowerCase());extra.push(t)}
+      if(extra.length>=2)break;
+    }
+    if(extra.length>=2)break;
+  }
+  const chips=toks.concat(extra).map((t,i)=>({id:i,t:t}));
+  return{t:'build',prompt:'Escribe esto en el idioma',big:p[1],bigSm:true,chips:chips,bank:shuffle(chips.map(c=>c.id)),ans:p[0]};
+}
+
+function genWordUnit(u){
+  const list=u.words.map(id=>W[id]),n=list.length;
+  const pool=list.concat(list,ALL);
+  const qs=shuffle(list).map(w=>mcFE(w,pool));
+  qs.splice(Math.ceil(n/2),0,matchQ(shuffle(list).slice(0,5)));
+  shuffle(list).slice(0,Math.min(n,6)).forEach((w,i)=>{
+    qs.push(i%2===0?mcEF(w,pool):(i%4===1?typeEF(w):typeFE(w)));
+  });
+  if(n>=6)qs.push(matchQ(shuffle(list).slice(0,5)));
+  return qs;
+}
+function genPhraseUnit(u){
+  const a=shuffle(u.ph).map(p=>mcPhrase(p,u.ph));
+  const b=shuffle(u.ph).map(p=>buildQ(p));
+  return a.concat(b);
+}
+function learnedWords(){
+  const ids=new Set();
+  UNITS.forEach(u=>{if(u.type==='w'&&(S.done[u.id]>0||S.unlock))u.words.forEach(id=>ids.add(id))});
+  return Array.from(ids).map(id=>W[id]);
+}
+function learnedPhrases(){
+  let r=[];
+  UNITS.forEach(u=>{if(u.type==='p'&&(S.done[u.id]>0||S.unlock))r=r.concat(u.ph)});
+  return r;
+}
+function genPractice(){
+  const lw=learnedWords();
+  const sorted=shuffle(lw).sort((a,b)=>(ws(a.id).c-2*ws(a.id).w)-(ws(b.id).c-2*ws(b.id).w));
+  const pick=sorted.slice(0,10);
+  const pool=lw.concat(ALL);
+  const qs=pick.map((w,i)=>{
+    const r=i%4;
+    return r===0?mcFE(w,pool):r===1?mcEF(w,pool):r===2?typeEF(w):typeFE(w);
+  });
+  qs.splice(4,0,matchQ(shuffle(pick).slice(0,5)));
+  const lp=learnedPhrases();
+  shuffle(lp).slice(0,3).forEach(p=>qs.push(buildQ(p)));
+  return shuffle(qs.slice(0,qs.length)).sort((a,b)=>(a.t==='build')-(b.t==='build'));
+}
+
+/* =====================================================
+   NAVEGACIÓN / HOME
+   ===================================================== */
+let tab='learn',dq='';
+function unitState(u){
+  const done=S.done[u.id]||0;
+  const prev=UNITS[u.n-1];
+  const unlocked=S.unlock||!prev||(S.done[prev.id]>0);
+  if(!unlocked)return'locked';
+  if(done>0)return'done';
+  return'current';
+}
+function topBar(){
+  return `<div class="top"><div class="logo">🦊 Parle</div>
+  <div class="stats"><span class="stat fire">🔥 ${streakNow()}</span><span class="stat xp">⭐ ${S.xp}</span>
+  <button class="iconbtn" data-act="account" aria-label="Cuenta">${acctIcon()}</button>
+  <button class="iconbtn" data-act="settings" aria-label="Ajustes">⚙️</button></div></div>`;
+}
+function renderHome(){
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  let h=topBar();
+  if(tab==='learn'){
+    const offs=[0,44,0,-44];
+    h+=UNITS.map((u,i)=>{
+      const st=unitState(u),done=S.done[u.id]||0;
+      const cnt=u.type==='w'?u.words.length+' palabras':u.ph.length+' frases';
+      const inner=st==='locked'?'🔒':st==='done'?'⭐':u.icon;
+      return `<section class="unit">
+        <div class="banner" style="--c:${u.c};--cd:${u.cd}">
+          <div><div class="uk">UNIDAD ${i+1}${u.spicy?' · +18':''}</div><div class="ut">${esc(u.title)}</div><div class="ud">${esc(u.desc)}</div></div>
+          <div class="uicon">${u.icon}</div>
+        </div>
+        <div class="nodewrap" style="transform:translateX(${offs[i%4]}px)">
+          ${st==='current'?'<div class="startbub">EMPEZAR</div>':''}
+          <button class="node ${st}" data-unit="${u.id}" style="--c:${u.c};--cd:${u.cd}" aria-label="${esc(u.title)}">${inner}${done>0?`<span class="lvl">×${done}</span>`:''}</button>
+          <div class="sub">${cnt}</div>
+        </div></section>`;
+    }).join('');
+    h+=`<div class="empty" style="margin-top:30px">🏆 ¡Sigue practicando para dominar todo el diccionario!</div>`;
+  }else if(tab==='dict'){
+    h+=`<input class="search" id="dsearch" placeholder="Buscar palabra o significado…" value="${esc(dq)}" autocomplete="off">
+    <div class="legend"><span><i></i>Nueva</span><span><i class="y"></i>Vista</span><span><i class="g"></i>Dominada</span></div>
+    <div id="dlist">${dictList()}</div>`;
+  }else{
+    const lw=learnedWords();
+    const mastered=ALL.filter(w=>level(w.id)===2).length;
+    const seen=ALL.filter(w=>level(w.id)>=1).length;
+    h+=`<div class="hero"><div class="big">💪</div><h2>Práctica</h2>
+    <p>${lw.length?'Repasa las palabras que más te cuestan, mezcladas con frases.':'Completa la primera unidad para desbloquear la práctica.'}</p>
+    <button class="btn green wide" data-act="practice" ${lw.length<4?'disabled':''}>Empezar práctica</button></div>
+    <div class="cards">
+      <div class="mini"><b>${seen}/${ALL.length}</b><small>Palabras vistas</small></div>
+      <div class="mini"><b>${mastered}</b><small>Palabras dominadas</small></div>
+      <div class="mini"><b>${streakNow()} 🔥</b><small>Días de racha</small></div>
+      <div class="mini"><b>${S.xp} ⭐</b><small>XP total</small></div>
+    </div>`;
+  }
+  $('#home').innerHTML=h;
+  const ds=$('#dsearch');
+  if(ds){ds.addEventListener('input',e=>{dq=e.target.value;$('#dlist').innerHTML=dictList()})}
+}
+function dictList(){
+  const q=loose(dq);
+  const items=ALL.filter(w=>!q||loose(w.f).includes(q)||loose(w.g).includes(q)||loose(w.tip).includes(q));
+  if(!items.length)return '<div class="empty">No encontré nada 🤷</div>';
+  const groups={};
+  items.filter(w=>w.cat!=='suf').forEach(w=>{const L=loose(w.f)[0].toUpperCase();(groups[L]=groups[L]||[]).push(w)});
+  let h='';
+  Object.keys(groups).sort().forEach(L=>{
+    h+=`<div class="letter">${L}</div>`+groups[L].sort((a,b)=>loose(a.f).localeCompare(loose(b.f))).map(entry).join('');
+  });
+  const suf=items.filter(w=>w.cat==='suf');
+  if(suf.length)h+=`<div class="letter">Terminaciones</div>`+suf.map(entry).join('');
+  return h;
+}
+function entry(w){
+  return `<div class="entry"><div class="dot l${level(w.id)}"></div><div class="f">${esc(w.f)}</div>
+  <div class="g">${esc(w.g)}${w.tip?`<span class="t">${esc(w.tip)}</span>`:''}</div></div>`;
+}
+
+/* =====================================================
+   LECCIÓN
+   ===================================================== */
+let L=null;
+function startLesson(cfg){
+  const qs=cfg.gen();
+  L={cfg:cfg,total:qs.length,queue:qs.map(q=>Object.assign({},q)),done:0,hearts:5,right:0,wrong:0,
+     state:cfg.intro?'intro':'ask',sel:null,built:[],fb:null,m:null};
+  if(L.state==='ask')prep();
+  $('#lesson').hidden=false;document.body.style.overflow='hidden';
+  renderLesson();
+}
+function prep(){
+  const q=L.queue[0];L.sel=null;L.built=[];L.fb=null;L.m=null;
+  if(q&&q.t==='match'){
+    L.m={left:null,right:null,done:[],bad:null,mist:0,
+      L:shuffle(q.pairs.map((p,i)=>i)),R:shuffle(q.pairs.map((p,i)=>i))};
+  }
+}
+function exitLesson(){
+  L=null;$('#lesson').hidden=true;document.body.style.overflow='';renderHome();window.scrollTo(0,0);
+}
+function renderLesson(){
+  if(!L)return;
+  const root=$('#lesson');
+  const pct=Math.round(L.done/L.total*100);
+  const head=`<div class="lh"><button class="xbtn" data-act="quit" aria-label="Salir">✕</button>
+    <div class="bar"><i style="width:${pct}%"></i></div><div class="hearts">❤️ ${L.hearts}</div></div>`;
+
+  if(L.state==='intro'){
+    const it=L.cfg.intro;
+    root.innerHTML=head+`<div class="lm intro"><h2>${esc(L.cfg.title)}</h2><p>${esc(it.sub)}</p>
+      ${it.items.map(x=>`<div class="icard"><div class="f">${esc(x.f)}</div><div class="g">${esc(x.g)}${x.t?`<span class="t">${esc(x.t)}</span>`:''}</div></div>`).join('')}</div>
+      <div class="lf"><div class="lfi"><span></span><button class="btn green" data-act="begin">Empezar</button></div></div>`;
+    return;
+  }
+  if(L.state==='end'){
+    const acc=Math.round(L.right/Math.max(1,L.right+L.wrong)*100);
+    root.innerHTML=`<div class="lm endscr"><div class="em">🎉</div><h2>¡Lección completada!</h2>
+      <div class="res"><div style="--c:#ffc800"><small>XP</small><b>+${L.xp}</b></div>
+      <div style="--c:#58cc02"><small>Precisión</small><b>${acc}%</b></div>
+      <div style="--c:#ff4b4b"><small>Errores</small><b>${L.wrong}</b></div></div>
+      <div class="pills">${(L.parts||[]).map(p=>`<span>⭐ ${esc(p)}</span>`).join('')}</div>
+      ${L.cfg.pills?`<div class="pills">${L.cfg.pills.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`:''}</div>
+      <div class="lf"><div class="lfi"><span></span><button class="btn green" data-act="finish">Continuar</button></div></div>`;
+    return;
+  }
+  if(L.state==='fail'){
+    root.innerHTML=`<div class="lm endscr"><div class="em">💔</div><h2>¡Te quedaste sin vidas!</h2>
+      <p style="color:var(--muted);margin:-10px 0 26px">Repasa las palabras y vuelve a intentarlo.</p></div>
+      <div class="lf"><div class="lfi"><button class="btn ghost" data-act="finish">Salir</button><button class="btn green" data-act="retry">Intentar de nuevo</button></div></div>`;
+    return;
+  }
+
+  const q=L.queue[0],fb=L.fb,locked=L.state==='fb';
+  let body=`<h2 class="qp">${esc(q.prompt)}</h2>`;
+  if(q.t==='mc'){
+    body+=`<div class="bigcard ${q.bigSm?'sm':''}">${esc(q.big)}</div><div class="opts">`+
+      q.opts.map((o,i)=>{
+        let c='';
+        if(locked){if(o===q.ans)c='ok';else if(i===L.sel)c='bad'}
+        else if(i===L.sel)c='sel';
+        return `<button class="opt ${c}" data-opt="${i}" ${locked?'disabled':''}><span class="k">${i+1}</span>${esc(o)}</button>`;
+      }).join('')+'</div>';
+  }else if(q.t==='type'){
+    body+=`<div class="bigcard">${esc(q.big)}</div>
+      <input class="ans ${locked?(fb.ok?'ok':'bad'):''}" id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Escribe aquí…" value="${esc(L.typed||'')}" ${locked?'disabled':''}>`;
+    if(q.lang==='f'&&!locked)body+=`<div class="chars">${['é','í','á','ó','ú',"'",'-'].map(c=>`<button data-ch="${esc(c)}">${c}</button>`).join('')}</div>`;
+  }else if(q.t==='build'){
+    const used=new Set(L.built);
+    body+=`<div class="bigcard sm">${esc(q.big)}</div>
+      <div class="zone">${L.built.map(id=>`<button class="chip" data-un="${id}" ${locked?'disabled':''}>${esc(q.chips[id].t)}</button>`).join('')}</div>
+      <div class="bank">${q.bank.map(id=>used.has(id)?`<span class="chip ghost">${esc(q.chips[id].t)}</span>`:`<button class="chip" data-chip="${id}" ${locked?'disabled':''}>${esc(q.chips[id].t)}</button>`).join('')}</div>`;
+  }else if(q.t==='match'){
+    const m=L.m;
+    body+=`<div class="mt"><div class="col">${m.L.map(i=>{
+        let c=m.done.includes(i)?'done':(m.left===i?'sel':'');
+        if(m.bad&&m.bad[0]===i)c='bad';
+        return `<button class="mbtn ${c}" data-ml="${i}">${esc(q.pairs[i].f)}</button>`;
+      }).join('')}</div><div class="col">${m.R.map(i=>{
+        let c=m.done.includes(i)?'done':(m.right===i?'sel':'');
+        if(m.bad&&m.bad[1]===i)c='bad';
+        return `<button class="mbtn ${c}" data-mr="${i}">${esc(q.pairs[i].g)}</button>`;
+      }).join('')}</div></div>`;
+  }
+
+  let foot;
+  if(locked){
+    const ok=fb.ok;
+    let msg=ok?'¡Correcto!':'Respuesta correcta:';
+    let small='';
+    if(!ok&&fb.msg)small=esc(fb.msg);
+    if(ok&&fb.note)small=esc(fb.note);
+    if(fb.tip)small+=(small?'<br>':'')+'💡 '+esc(fb.tip);
+    foot=`<div class="lf ${ok?'ok':'bad'}"><div class="lfi"><div class="fbt"><div class="ic">${ok?'✅':'❌'}</div><div><b>${msg}</b>${small?`<small>${small}</small>`:''}</div></div>
+      <button class="btn ${ok?'green':'red'}" id="main" data-act="next">Continuar</button></div></div>`;
+  }else{
+    foot=`<div class="lf"><div class="lfi"><span></span><button class="btn green" id="main" data-act="check" disabled>Comprobar</button></div></div>`;
+  }
+  root.innerHTML=head+`<div class="lm">${body}</div>`+foot;
+  refreshMain();
+  const inp=$('#ans');
+  if(inp&&!locked){inp.focus();const n=inp.value.length;inp.setSelectionRange(n,n)}
+}
+function refreshMain(){
+  const b=$('#main');if(!b||!L||L.state!=='ask')return;
+  const q=L.queue[0];let ok=false;
+  if(q.t==='mc')ok=L.sel!==null;
+  else if(q.t==='type'){const i=$('#ans');ok=!!(i&&i.value.trim())}
+  else if(q.t==='build')ok=L.built.length>0;
+  b.disabled=!ok;
+}
+function check(){
+  const q=L.queue[0];let ok=false,note='';
+  if(q.t==='mc')ok=q.opts[L.sel]===q.ans;
+  else if(q.t==='type'){
+    const v=$('#ans').value;L.typed=v;
+    const r=cmp(v,q.answers);ok=r!=='no';
+    if(r==='accent')note='Ojo con los acentos: se escribe «'+q.show+'»';
+  }else if(q.t==='build'){
+    const t=L.built.map(id=>q.chips[id].t).join(' ');ok=cmp(t,[q.ans])!=='no';
+  }
+  const answerText=q.t==='mc'?q.ans:q.show||q.ans;
+  if(q.wid){const s=ws(q.wid);ok?s.c++:s.w++}
+  L.fb={ok:ok,msg:answerText,note:note,tip:q.tip||''};
+  L.state='fb';
+  if(ok){L.right++;sOK()}
+  else{L.wrong++;L.hearts--;sBAD();L.queue.push(Object.assign({},q))}
+  save();renderLesson();
+}
+function next(){
+  const ok=L.fb.ok;
+  L.queue.shift();
+  if(ok)L.done++;
+  L.typed='';
+  if(L.hearts<=0){L.state='fail';renderLesson();return}
+  if(!L.queue.length){finishLesson();return}
+  L.state='ask';prep();renderLesson();
+}
+function finishLesson(){
+  /* Puntos: base (10 lección / 8 práctica) + 5 sin errores + bono de racha (hasta 5) */
+  const base=L.cfg.unit?10:8,perfect=L.wrong===0?5:0;
+  bump();
+  const sb=Math.min(S.streak,5);
+  L.xp=base+perfect+sb;
+  L.parts=[(L.cfg.unit?'Lección':'Práctica')+' +'+base].concat(perfect?['Sin errores +'+perfect]:[],sb?['Racha 🔥 +'+sb]:[]);
+  S.xp+=L.xp;
+  if(L.cfg.unit)S.done[L.cfg.unit]=(S.done[L.cfg.unit]||0)+1;
+  save();sWIN();L.state='end';renderLesson();
+}
+function matchClick(side,i){
+  if(!L||L.state!=='ask')return;
+  const q=L.queue[0],m=L.m;
+  if(m.done.includes(i)||m.bad)return;
+  if(side==='l')m.left=(m.left===i?null:i);else m.right=(m.right===i?null:i);
+  if(m.left!==null&&m.right!==null){
+    if(m.left===m.right){
+      m.done.push(m.left);const s=ws(q.wids[m.left]);s.c++;sOK();
+      m.left=m.right=null;
+      if(m.done.length===q.pairs.length){
+        L.right++;L.state='fb';L.fb={ok:true,msg:'',note:'',tip:''};save();
+      }
+    }else{
+      m.bad=[m.left,m.right];ws(q.wids[m.left]).w++;sBAD();
+      if(m.mist===0){L.hearts--;L.wrong++}
+      m.mist++;m.left=m.right=null;
+      save();renderLesson();
+      setTimeout(()=>{
+        if(!L||!L.m)return;
+        L.m.bad=null;
+        if(L.hearts<=0){L.state='fail'}
+        renderLesson();
+      },420);
+      return;
+    }
+  }
+  renderLesson();
+}
+
+/* =====================================================
+   CONFIGURACIONES DE LECCIÓN
+   ===================================================== */
+function unitCfg(u){
+  if(u.type==='w'){
+    return{title:u.title,unit:u.id,gen:()=>genWordUnit(u),
+      intro:{sub:'Estas son las palabras que vas a aprender.',items:u.words.map(id=>({f:W[id].f,g:W[id].g,t:W[id].tip}))},
+      pills:u.words.map(id=>W[id].f)};
+  }
+  return{title:u.title,unit:u.id,gen:()=>genPhraseUnit(u),
+    intro:{sub:'Fíjate en estas frases: las vas a armar enseguida.',items:u.ph.map(p=>({f:p[0],g:p[1]}))},
+    pills:u.ph.map(p=>p[0])};
+}
+function openUnit(id){
+  const u=UNITS.find(x=>x.id===id);
+  if(unitState(u)==='locked'){
+    const b=document.querySelector(`[data-unit="${id}"]`);
+    if(b){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}
+    toast('🔒 Completa la unidad anterior primero');return;
+  }
+  startLesson(unitCfg(u));
+}
+
+/* =====================================================
+   AJUSTES
+   ===================================================== */
+function settings(){
+  const m=$('#modal');m.hidden=false;
+  m.innerHTML=`<div class="ov" data-act="closemodal"><div class="modal">
+    <h3>Ajustes</h3>
+    <div class="row"><span>🔊 Sonidos</span><button class="sw ${S.sound?'on':''}" data-act="tsound">${S.sound?'Sí':'No'}</button></div>
+    <div class="row"><span>🔓 Desbloquear todas las unidades</span><button class="sw ${S.unlock?'on':''}" data-act="tunlock">${S.unlock?'Sí':'No'}</button></div>
+    <div class="row"><span>🗑️ Borrar mi progreso</span><button class="sw" data-act="reset">Borrar</button></div>
+    <div style="margin-top:16px"><button class="btn green wide" data-act="closemodal">Listo</button></div></div></div>`;
+}
+
+/* =====================================================
+   EVENTOS
+   ===================================================== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-act]');if(!t)return;
+  const d=t.dataset;
+  if(t.classList.contains('ov')&&e.target!==t)return;
+  if(d.tab){tab=d.tab;renderHome();window.scrollTo(0,0);return}
+  if(d.unit){openUnit(d.unit);return}
+  if(d.opt!==undefined&&L&&L.state==='ask'){L.sel=+d.opt;renderLesson();return}
+  if(d.ch!==undefined){const i=$('#ans');if(i){const p=i.selectionStart;i.value=i.value.slice(0,p)+d.ch+i.value.slice(i.selectionEnd);i.focus();i.setSelectionRange(p+1,p+1);refreshMain()}return}
+  if(d.chip!==undefined&&L&&L.state==='ask'){L.built.push(+d.chip);renderLesson();return}
+  if(d.un!==undefined&&L&&L.state==='ask'){L.built=L.built.filter(x=>x!==+d.un);renderLesson();return}
+  if(d.ml!==undefined){matchClick('l',+d.ml);return}
+  if(d.mr!==undefined){matchClick('r',+d.mr);return}
+  switch(d.act){
+    case'settings':settings();break;
+    case'account':profileModal('me');break;
+    case'saveprofile':saveProfile();break;
+    case'copyid':copyId();break;
+    case'closemodal':$('#modal').hidden=true;$('#modal').innerHTML='';renderHome();break;
+    case'tsound':S.sound=!S.sound;save();settings();break;
+    case'tunlock':S.unlock=!S.unlock;save();settings();break;
+    case'reset':if(confirm('¿Seguro que quieres borrar todo tu progreso? Se conservará tu ID y tu nombre.')){
+      const keep={sound:S.sound,unlock:S.unlock,uid:S.uid,name:S.name};
+      S=Object.assign(def(),keep);save();
+      $('#modal').hidden=true;renderHome();toast('Progreso borrado')}break;
+    case'practice':startLesson({title:'Práctica',unit:null,gen:genPractice,pills:null});break;
+    case'quit':if(confirm('¿Salir de la lección? Perderás el progreso de esta lección.'))exitLesson();break;
+    case'begin':L.state='ask';prep();renderLesson();break;
+    case'check':if(L&&L.state==='ask')check();break;
+    case'next':if(L&&L.state==='fb')next();break;
+    case'finish':exitLesson();break;
+    case'retry':{const cfg=L.cfg;startLesson(cfg);break}
+  }
+});
+document.addEventListener('input',e=>{if(e.target.id==='ans'){if(L)L.typed=e.target.value;refreshMain()}});
+document.addEventListener('keydown',e=>{
+  if(!$('#modal').hidden){
+    if(e.key==='Enter'){const b=$('#modal [data-submit]');if(b&&!b.disabled){e.preventDefault();b.click()}}
+    return;
+  }
+  if(!L)return;
+  if(e.key==='Enter'){
+    const b=$('#main')||$('[data-act="begin"]')||$('[data-act="finish"]');
+    if(b&&!b.disabled){e.preventDefault();b.click()}
+    return;
+  }
+  const q=L.queue&&L.queue[0];
+  if(L.state==='ask'&&q&&q.t==='mc'&&/^[1-4]$/.test(e.key)&&+e.key<=q.opts.length){L.sel=+e.key-1;renderLesson()}
+});
+
+renderHome();
+startProfile();
+})();
+</script>
+</body>
+</html>
